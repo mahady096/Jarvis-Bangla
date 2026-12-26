@@ -43,3 +43,8 @@ applicable GPL terms.
 
 This repository is initialized with the project scope and implementation checklist.
 The Android source has not yet been copied or customized, and no APK has been built.
+
+
+## Source import
+
+The repository includes a GitHub Actions workflow to import the upstream Android source. Check the Actions tab for the import result before building.
