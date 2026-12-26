@@ -1,0 +1,43 @@
+name: Import upstream Jarvis source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - ".github/workflows/import-upstream.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-import-main
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Jarvis-Bangla
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download upstream source
+        run: |
+          git clone --depth 1 https://github.com/judejulius/jarvis.git /tmp/jarvis-upstream
+          rsync -a --delete             --exclude='.git/'             --exclude='README.md'             --exclude='claude-delivery/'             --exclude='.github/workflows/'             /tmp/jarvis-upstream/ ./
+          cp /tmp/jarvis-upstream/README.md UPSTREAM_README.md
+
+      - name: Commit imported Android project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Upstream source is already up to date."
+            exit 0
+          fi
+          git commit -m "Import upstream Jarvis Android source"
+          git push origin HEAD:main
