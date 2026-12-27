@@ -210,7 +210,7 @@ class OpenAiCompatibleSession(
      */
     private fun execute(stream: Boolean): okhttp3.Response {
         val gemini = GeminiModels.isGemini(config)
-        if (gemini && GeminiModels.isAuto(model)) model = GeminiModels.resolve(http, config)
+        if (gemini && (GeminiModels.isAuto(model) || !GeminiModels.isFreeChatModel(model))) model = GeminiModels.resolve(http, config)
         // A model that hit its limit earlier (today's allowance, or this minute's) is skipped, not asked again.
         else if (gemini && GeminiModels.isLimited(config, model)) runCatching { GeminiModels.alternative(http, config, model) }.getOrNull()?.let { model = it }
         var retried = false
