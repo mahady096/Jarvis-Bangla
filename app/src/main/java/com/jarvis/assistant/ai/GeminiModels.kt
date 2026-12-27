@@ -32,7 +32,7 @@ object GeminiModels {
      */
     fun pick(ids: List<String>): String? = ids
         .map { it.removePrefix("models/").trim() }
-        .filter { id -> id.startsWith("gemini-") && NOT_FOR_CHAT.none { it in id } }
+        .filter { id -> id.startsWith("gemini-") && NOT_FOR_CHAT.none { it in id } && isFreeChatModel(id) }
         .distinct()
         .sortedWith(
             compareBy<String> { if ("preview" in it || "latest" in it) 1 else 0 }
@@ -41,6 +41,14 @@ object GeminiModels {
                 .thenBy { it.length },
         )
         .firstOrNull()
+
+    /** Only models available on Google's Free tier; never auto-fallback to paid Carbon/Neon/Pro. */
+    fun isFreeChatModel(model: String): Boolean {
+        val id = model.removePrefix("models/").lowercase()
+        if (!id.startsWith("gemini-")) return false
+        if (listOf("carbon", "neon", "argon", "-pro", "pro-").any { it in id }) return false
+        return "hydrogen" in id || "helium" in id || "flash" in id
+    }
 
     private fun version(id: String): Double =
         Regex("""^gemini-(\d+(?:\.\d+)?)""").find(id)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
@@ -76,8 +84,8 @@ object GeminiModels {
             if (SystemClock.elapsedRealtime() - at < CACHE_MS && !isLimited(config, model)) return model
         }
         val ids = chatModels(http, config)
-        val model = pick(ids.filterNot { isLimited(config, it) }) ?: pick(ids)
-            ?: throw IOException("None of the Gemini models for this key can chat.")
+        val model = pick(ids.filterNot { isLimited(config, it) })
+            ?: throw IOException("No free Gemini chat model is currently available for this key.")
         cache[cacheKey] = model to SystemClock.elapsedRealtime()
         return model
     }
