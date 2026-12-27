@@ -49,9 +49,9 @@ object GeminiModels {
         "carbon" in id -> 0
         "neon" in id -> 1
         "hydrogen" in id -> 2
-        "flash" in id -> 3
-        "flash-lite" in id -> 4
-        "pro" in id -> 5
+        "flash" in id && "flash-lite" !in id -> 3
+        "pro" in id -> 4
+        "flash-lite" in id -> 5
         else -> 6
     }
 
