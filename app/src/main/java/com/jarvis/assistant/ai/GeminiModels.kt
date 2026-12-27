@@ -23,7 +23,7 @@ object GeminiModels {
     /** Models that can't hold a conversation with tools, or are meant for something else. */
     private val NOT_FOR_CHAT = listOf(
         "tts", "image", "embedding", "embed", "live", "audio", "native", "vision", "aqa", "computer-use", "robotics",
-        "learnlm", "gemma", "imagen", "veo", "exp-", "-exp", "thinking", "deep-research",
+        "learnlm", "gemma", "imagen", "veo", "exp-", "-exp", "thinking", "deep-research", "argon",
     )
 
     /**
@@ -46,10 +46,13 @@ object GeminiModels {
         Regex("""^gemini-(\d+(?:\.\d+)?)""").find(id)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
 
     private fun tier(id: String): Int = when {
-        "flash-lite" in id -> 2
-        "flash" in id -> 0
-        "pro" in id -> 1
-        else -> 3
+        "carbon" in id -> 0
+        "neon" in id -> 1
+        "hydrogen" in id -> 2
+        "flash" in id -> 3
+        "flash-lite" in id -> 4
+        "pro" in id -> 5
+        else -> 6
     }
 
     /** Resolved models per key, so the list is fetched once every few hours, not on every request. */
