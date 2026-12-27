@@ -60,19 +60,19 @@ class RateLimitTest {
         val statuses = mutableListOf<String>()
         val s = session("key-daily").apply { onStatus { statuses += it } }
         val reply = s.send("hi", emptyList()).text
-        assertEquals(listOf("gemini-2.5-flash", "gemini-2.5-pro"), asked.toList())
-        assertEquals("Hello from gemini-2.5-pro", reply)
+        assertEquals(listOf("gemini-2.5-flash", "gemini-2.5-flash-lite"), asked.toList())
+        assertEquals("Hello from gemini-2.5-flash-lite", reply)
         assertTrue(statuses.toString(), statuses.any { "switching" in it })
         // The next request starts on the model that still has requests left, without asking the used-up one again.
         asked.clear()
         session("key-daily").send("hi again", emptyList())
-        assertEquals(listOf("gemini-2.5-pro"), asked.toList())
+        assertEquals(listOf("gemini-2.5-flash-lite"), asked.toList())
     }
 
     @Test
     fun aModelPickedByHandThatRunsOutAlsoFallsBack() {
         refuse = { model, _ -> if (model == "gemini-2.5-flash") MockResponse().setResponseCode(429).setBody(perDay) else null }
-        assertEquals("Hello from gemini-2.5-pro", session("key-pinned", "gemini-2.5-flash").send("hi", emptyList()).text)
+        assertEquals("Hello from gemini-2.5-flash-lite", session("key-pinned", "gemini-2.5-flash").send("hi", emptyList()).text)
     }
 
     @Test
