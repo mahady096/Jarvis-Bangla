@@ -38,4 +38,10 @@ object TaskRouting {
         if (words.any(::mentionsPhone)) return false
         return words.first() in OPENERS
     }
+    
+    /** True when [text] explicitly mentions an action or feature on the phone. */
+    fun requiresPhoneControl(text: String): Boolean {
+        val words = Lexicon.clean(text).split(' ').filter { it.isNotEmpty() }
+        return words.any(::mentionsPhone)
+    }
 }
