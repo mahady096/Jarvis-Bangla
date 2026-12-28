@@ -20,4 +20,18 @@ class TaskRoutingTest {
             "What's on my screen", "Who messaged me", "Can you open WhatsApp", "What's the weather today",
             "Reply to the last email", "Like this video")) assertFalse(t, TaskRouting.isConversation(t))
     }
+    
+    @Test
+    fun ordinaryBengaliAndFreeFormChatDoNotRequirePhoneControl() {
+        for (t in listOf("হ্যালো", "তুমি কেমন আছো", "আজকের দিনটা কেমন", "Tell me something interesting", "I need some advice")) {
+            assertFalse(t, TaskRouting.requiresPhoneControl(t))
+        }
+    }
+
+    @Test
+    fun explicitPhoneActionsStillUsePhoneControl() {
+        for (t in listOf("Open WhatsApp", "Message mum", "Check notifications", "Play music", "What's on my screen")) {
+            assertTrue(t, TaskRouting.requiresPhoneControl(t))
+        }
+    }
 }
