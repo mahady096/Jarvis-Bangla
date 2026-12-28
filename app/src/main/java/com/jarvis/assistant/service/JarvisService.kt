@@ -802,7 +802,7 @@ class JarvisService : Service() {
             fast != null && locked && needsUnlock(fast) -> TaskType.PHONE
             fast != null -> typeOf(fast)
             // Phone control by default, as in the first versions; plain questions and small talk go to the chat model.
-            searchInApp || !TaskRouting.isConversation(task) -> TaskType.PHONE
+            searchInApp || TaskRouting.requiresPhoneControl(task) -> TaskType.PHONE
             else -> TaskType.CHAT
         }
 
